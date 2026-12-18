@@ -50,6 +50,9 @@ jobs:
       contents: read
     strategy:
       matrix:
+        os:
+          - 'ubuntu-2404'
+          - 'ubuntu-2604'
         suite:
           - 'default'
           - 'jenkins-pinned'
@@ -75,7 +78,7 @@ jobs:
         uses: actionshub/test-kitchen@6e6b61feb197118be2cbbb39795c6b089afe17b5  # 3.0.0
         with:
           suite: ${{ matrix.suite }}
-          os: 'ubuntu-2404'
+          os: ${{ matrix.os }}
         env:
           CHEF_VERSION: ${{ matrix.chef_version }}
           KITCHEN_LOCAL_YAML: kitchen.dokken.yml
@@ -84,19 +87,19 @@ jobs:
         run: |
             set -x
             KITCHEN_LOCAL_YAML=kitchen.dokken.yml /usr/bin/kitchen exec \
-                ${{ matrix.suite }}-ubuntu-2404 \
+                ${{ matrix.suite }}-${{ matrix.os }} \
                 -c "journalctl -l"
       - name: Print debug output on failure (jenkins.log)
         if: failure()
         run: |
             set -x
             KITCHEN_LOCAL_YAML=kitchen.dokken.yml /usr/bin/kitchen exec \
-                ${{ matrix.suite }}-ubuntu-2404 \
+                ${{ matrix.suite }}-${{ matrix.os }} \
                 -c "cat /var/log/jenkins/jenkins.log"
       - name: Print debug output on failure (systemctl jenkins status)
         if: failure()
         run: |
             set -x
             KITCHEN_LOCAL_YAML=kitchen.dokken.yml /usr/bin/kitchen exec \
-                ${{ matrix.suite }}-ubuntu-2404 \
+                ${{ matrix.suite }}-${{ matrix.os }} \
                 -c "systemctl status jenkins"
