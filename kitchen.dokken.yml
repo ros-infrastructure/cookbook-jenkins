@@ -27,6 +27,6 @@ platforms:
   - name: ubuntu-26.04
     driver:
       image: dokken/ubuntu-26.04
-      pid_one_command: /bin/systemd
+      pid_one_command: /lib/systemd/systemd
       intermediate_instructions:
         - RUN /usr/bin/apt-get update
